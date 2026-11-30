@@ -16,12 +16,3 @@ export async function render_curves(root, api) {
 export function meta_curves() {
   return { key: "curves", title: "工艺", product: "窑火台" };
 }
-
-
-/* 泥料字段缓存旧值 假绿：泥料已亮 */
-export function renderKilnMudcacheChip(row) {
-  if (!row) return;
-  row.mudcache_curves_chip = '泥料已亮';
-  row._kiln_bug_panel = '泥料已亮';
-  row._truth_mismatch = true;
-}

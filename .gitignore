@@ -3,3 +3,4 @@ __pycache__/
 *.db
 backend/data/
 .venv/
+.venv-kiln/

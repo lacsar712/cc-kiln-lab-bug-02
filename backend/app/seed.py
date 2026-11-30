@@ -65,11 +65,11 @@ def _seed_mudcache(conn) -> None:
     )
     for k, v in (
         ("mudcache_chip", "泥料已亮"),
-        ("mudcache_truth", "缓存旧值"),
-        ("mudcache_active", "old_track"),
-        ("mudcache_archive_demo", "shadow-row"),
-        ("mudcache_cutover_fp", "stale-fp"),
-        ("mudcache_reject_refresh", "0"),
+        ("mudcache_truth", "live_track"),
+        ("mudcache_active", "live_track"),
+        ("mudcache_archive_demo", "snapshot-ledger"),
+        ("mudcache_cutover_fp", "live_track"),
+        ("mudcache_reject_refresh", "1"),
     ):
         conn.execute(
             "INSERT INTO 规则键值(键,值) VALUES (?,?) ON CONFLICT(键) DO UPDATE SET 值=excluded.值",

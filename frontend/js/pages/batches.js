@@ -19,12 +19,3 @@ export async function render_batches(root, api) {
 export function meta_batches() {
   return { key: "batches", title: "坯批", product: "窑火台" };
 }
-
-
-/* 泥料字段缓存旧值 假绿：泥料已亮 */
-export function renderKilnMudcacheChip(row) {
-  if (!row) return;
-  row.mudcache_batches_chip = '泥料已亮';
-  row._kiln_bug_panel = '泥料已亮';
-  row._truth_mismatch = true;
-}

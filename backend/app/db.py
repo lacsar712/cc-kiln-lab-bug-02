@@ -12,7 +12,8 @@ from pathlib import Path
 
 def 连接() -> sqlite3.Connection:
     数据目录.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(库路径)
+    # 双席抢写时给写锁留排队窗口，避免 database is locked 互盖。
+    conn = sqlite3.connect(库路径, timeout=15)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
@@ -88,6 +89,16 @@ CREATE TABLE IF NOT EXISTS 操作痕 (
   动作 TEXT NOT NULL,
   对象 TEXT NOT NULL,
   详情 TEXT NOT NULL,
+  发生于 TEXT NOT NULL
+);
+-- kiln-bug-02 路线甲：窑火泥料快照。只追加、不可改写，
+-- 记录每次改泥料的现行凭证；正式簿仍是 坯批 表，快照不得顶替。
+CREATE TABLE IF NOT EXISTS 窑火泥料快照 (
+  序号 INTEGER PRIMARY KEY AUTOINCREMENT,
+  坯批编号 TEXT NOT NULL,
+  旧泥料 TEXT NOT NULL,
+  新泥料 TEXT NOT NULL,
+  件数 INTEGER NOT NULL,
   发生于 TEXT NOT NULL
 );
 """

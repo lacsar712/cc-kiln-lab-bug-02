@@ -49,9 +49,11 @@ async function boot() {
   const box = el("div");
   async function reload() {
     const rows = await api("/api/入窑");
+    const 坯批rows = await api("/api/坯批");
+    const 泥料by批 = Object.fromEntries(坯批rows.map((b) => [b.编号, b.泥料]));
     box.innerHTML="";
-    box.append(table(["编号","坯批","工艺","窑位","峰值","状态","装载于","操作"], rows.map((r)=>[
-      r.编号, r.坯批编号, r.工艺编号, r.窑位, String(r.实测峰值), chip(r.状态), r.装载于,
+    box.append(table(["编号","坯批","泥料旁注","工艺","窑位","峰值","状态","装载于","操作"], rows.map((r)=>[
+      r.编号, r.坯批编号, 泥料by批[r.坯批编号] || "—", r.工艺编号, r.窑位, String(r.实测峰值), chip(r.状态), r.装载于,
       el("button",{className:"btn", text:"标待检", onclick: async ()=>{
         try{ await api(`/api/入窑/${r.编号}/待检`,{method:"POST",body:"{}"}); reload(); }
         catch(e){ msg.className="err"; msg.textContent=e.message; }

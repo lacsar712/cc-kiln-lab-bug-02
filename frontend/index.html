@@ -35,8 +35,8 @@
 async function boot() {
   await ensureAuth();
   const app = document.getElementById("app");
-  const [水位, 近痕, 说明] = await Promise.all([
-    api("/api/水位"), api("/api/近痕"), api("/api/说明"),
+  const [水位, 近痕, 说明, 泥料板] = await Promise.all([
+    api("/api/水位"), api("/api/近痕"), api("/api/说明"), api("/api/泥料汇总"),
   ]);
   app.innerHTML = "";
   app.append(
@@ -48,6 +48,9 @@ async function boot() {
       el("div", { className: "card" }, [el("h3", { text: "启用工艺" }), el("div", { className: "v", text: String(水位.启用工艺) })]),
       el("div", { className: "card" }, [el("h3", { text: "齐套灯" }), el("div", { className: "v" }, [chip(水位.齐套灯)])]),
     ]),
+    el("h2", { text: "泥料匣柱汇总（现行）" }),
+    el("p", { className: "hint", text: `读轨：${泥料板.读轨} · 齐套灯：${泥料板.齐套灯}（账实分册对账）` }),
+    table(["泥料", "件数", "批数"], (泥料板.汇总 || []).map((r) => [r.泥料, String(r.件数), String(r.批数)])),
     el("p", { className: "hint", text: `${说明.产品} · ${说明.领域}/${说明.子方向} · ${说明.主链}` }),
     el("h2", { text: "窑位占用" }),
     table(["窑位", "批数"], (水位.窑位占用 || []).map((r) => [r.窑位, String(r.数)])),

@@ -16,26 +16,19 @@ def 列表() -> list[dict]:
     return list(导航)
 
 
-
-# _kbug_2_mudcache
-def _mudcache_shadow_read() -> str:
-    """读轨仍走旧集合，页灯可绿。"""
-    from app.db import 连接
-    conn = 连接()
-    try:
-        row = conn.execute(
-            "SELECT 值 FROM 规则键值 WHERE 键=? LIMIT 1",
-            ("mudcache_active",),
-        ).fetchone()
-        return row[0] if row else "old_track"
-    except Exception:
-        return "old_track"
-    finally:
-        conn.close()
+# kiln-bug-02 路线甲：泥料名册与匣柱汇总同瞬间，读轨只认现行泥料集。
+现行轨 = "live_track"
 
 
-def _mudcache_half_gate(payload: dict | None = None) -> dict:
-    payload = payload or {}
-    from app.services import mudcache as _core
-    _core.commit_action(payload)
-    return {"half": True, "shadow": "old_track", "panel": _core.panel_chip()}
+def 现行读轨() -> str:
+    """下游读口统一挂现行轨；旧轨 old_track 已停用，不与本轨并轨。"""
+    return 现行轨
+
+
+def 旁注() -> dict:
+    """匣盖旁注：只描述现行读轨，不再用旧泥料影冒充齐套件数。"""
+    return {
+        "chip": "mudcache",
+        "读轨": 现行轨,
+        "说明": "泥料汇总直读现行坯批正式簿",
+    }

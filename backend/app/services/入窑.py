@@ -64,6 +64,8 @@ def 装载(payload: dict) -> dict:
             if 占:
                 raise ValueError(f"窑位 {窑位} 已被 {占['编号']} 占用")
         现在 = datetime.now().isoformat(timespec="seconds")
+        # 旁注取装载瞬间的现行泥料（来自正式簿），旧泥料影不得挂匣盖旁注。
+        现行泥料 = 坯["泥料"]
         conn.execute(
             "INSERT INTO 入窑批(编号,坯批编号,工艺编号,窑位,装载于,状态,实测峰值,备注) "
             "VALUES (?,?,?,?,?,?,?,?)",
@@ -72,10 +74,12 @@ def 装载(payload: dict) -> dict:
         conn.execute("UPDATE 坯批 SET 状态=? WHERE 编号=?", ("在窑", 坯批编号))
         conn.execute(
             "INSERT INTO 操作痕(动作,对象,详情,发生于) VALUES (?,?,?,?)",
-            ("入窑装载", 编号, f"{坯批编号}@{窑位}", 现在),
+            ("入窑装载", 编号, f"{坯批编号}@{窑位}/{现行泥料}", 现在),
         )
         conn.commit()
-        return 详情(编号) or {}
+        批 = 详情(编号) or {}
+        批["泥料旁注"] = 现行泥料
+        return 批
     finally:
         conn.close()
 

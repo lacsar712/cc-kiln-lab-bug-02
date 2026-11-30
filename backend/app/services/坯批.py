@@ -93,8 +93,18 @@ def 改泥料(编号: str, 泥料: str) -> dict:
         row = conn.execute("SELECT * FROM 坯批 WHERE 编号=?", (编号,)).fetchone()
         if not row:
             raise ValueError("坯批不存在")
+        旧泥料 = row["泥料"]
+        if 旧泥料 == 泥料:
+            return dict(row)
+        现在 = datetime.now().isoformat(timespec="seconds")
         conn.execute("UPDATE 坯批 SET 泥料=? WHERE 编号=?", (泥料, 编号))
-        _痕(conn, "改泥料", 编号, 泥料)
+        # 路线甲：现行泥料凭证同拍写入窑火快照表（只追加）。
+        conn.execute(
+            "INSERT INTO 窑火泥料快照(坯批编号,旧泥料,新泥料,件数,发生于) "
+            "VALUES (?,?,?,?,?)",
+            (编号, 旧泥料, 泥料, int(row["件数"]), 现在),
+        )
+        _痕(conn, "改泥料", 编号, f"{旧泥料}→{泥料}")
         conn.commit()
         return 详情(编号) or {}
     finally:

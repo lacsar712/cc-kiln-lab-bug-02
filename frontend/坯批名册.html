@@ -44,16 +44,43 @@ async function boot() {
     el("label", {}, ["备注", el("input", { id: "备注" })]),
   ]);
   const box = el("div");
+  const 泥料盒 = el("div");
+  const 详情盒 = el("div");
+  async function 刷泥料() {
+    const 板 = await api("/api/泥料汇总");
+    泥料盒.innerHTML = "";
+    泥料盒.append(
+      el("p", { className: "hint", text: `读轨：${板.读轨} · 齐套灯：${板.齐套灯}` }),
+      table(["泥料", "件数", "批数"], (板.汇总 || []).map((r) => [r.泥料, String(r.件数), String(r.批数)])),
+    );
+  }
+  async function 刷详情(编号) {
+    const r = await api(`/api/坯批/${编号}`);
+    详情盒.innerHTML = "";
+    详情盒.append(el("h3", { text: `坯批详情 · ${r.编号}` }));
+    const 卡 = el("div", { className: "card" });
+    卡.append(
+      table(["字段", "值"], [
+        ["编号", r.编号], ["釉系", r.釉系], ["在用泥料", r.泥料],
+        ["件数", String(r.件数)], ["状态", r.状态], ["备注", r.备注 || ""],
+      ]),
+    );
+    详情盒.append(卡);
+  }
   async function reload() {
     const rows = await api("/api/坯批");
     box.innerHTML = "";
     box.append(table(["编号", "釉系", "泥料", "件数", "状态", "操作"], rows.map((r) => [
       r.编号, r.釉系, r.泥料, String(r.件数), chip(r.状态),
-      el("button", { className: "btn", text: "停用", onclick: async () => {
-        try { await api(`/api/坯批/${r.编号}/停用`, { method: "POST", body: "{}" }); msg.className="okmsg"; msg.textContent="已停用"; reload(); }
-        catch(e){ msg.className="err"; msg.textContent=e.message; }
-      }})
+      el("div", { className: "row" }, [
+        el("button", { className: "btn", text: "详情", onclick: () => 刷详情(r.编号) }),
+        el("button", { className: "btn", text: "停用", onclick: async () => {
+          try { await api(`/api/坯批/${r.编号}/停用`, { method: "POST", body: "{}" }); msg.className="okmsg"; msg.textContent="已停用"; reload(); }
+          catch(e){ msg.className="err"; msg.textContent=e.message; }
+        }}),
+      ]),
     ])));
+    await 刷泥料();
   }
   const btn = el("button", { className: "btn primary", text: "新建坯批", onclick: async () => {
     try {
@@ -68,7 +95,9 @@ async function boot() {
     } catch(e){ msg.className="err"; msg.textContent=e.message; }
   }});
   app.innerHTML = "";
-  app.append(el("h2", { text: "坯批名册" }), form, btn, msg, box);
+  app.append(el("h2", { text: "坯批名册" }), form, btn, msg,
+    el("h2", { text: "泥料匣柱汇总（现行）" }), 泥料盒,
+    详情盒, box);
   await reload();
 }
 boot().catch((e) => { document.getElementById("app").textContent = e.message; });

@@ -144,6 +144,14 @@ def api_近痕():
     return jsonify(统计服.近痕())
 
 
+@app.get("/api/泥料汇总")
+def api_泥料汇总():
+    err = _护()
+    if err:
+        return err
+    return jsonify(统计服.泥料汇总())
+
+
 @app.get("/api/坯批")
 def api_坯批列表():
     err = _护()
